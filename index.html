@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eat Check - Trợ lý dinh dưỡng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <div id="category-filter-modal" class="modal-overlay">
+            <div class="modal-box" style="padding: 20px; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; position: sticky; top: 0; background: white; z-index: 10; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+                    <h3 style="margin: 0; color: var(--text); font-size: 20px;">Khám Phá Thực Đơn</h3>
+                    <button style="background: none; border: none; font-size: 24px; color: #888; cursor: pointer;" onclick="closeCategoryFilter()"><i class="fas fa-times"></i></button>
+                </div>
+                
+                <h4 style="margin: 0 0 10px 0; font-size: 14px; text-align: left; color: #666;">Theo Nhóm Món</h4>
+                <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px dashed #eee; flex-shrink: 0;" class="hide-scrollbar">
+                    <div class="cat-pill active" onclick="filterCategory('all')">Tất cả</div>
+                    <div class="cat-pill" onclick="filterCategory('seafood')">Ốc & Hải sản</div>
+                    <div class="cat-pill" onclick="filterCategory('noodle')">Bún/Phở/Mì</div>
+                    <div class="cat-pill" onclick="filterCategory('rice')">Cơm/Cháo</div>
+                    <div class="cat-pill" onclick="filterCategory('streetfood')">Ăn vặt & Bánh</div>
+                    <div class="cat-pill" onclick="filterCategory('drink')">Đồ uống</div>
+                    <div class="cat-pill" onclick="filterCategory('veggie')">Rau củ/Canh</div>
+                    <div class="cat-pill" onclick="filterCategory('meat')">Thịt/Cá</div>
+                </div>
+
+                <h4 style="margin: 0 0 10px 0; font-size: 14px; text-align: left; color: #666;">Theo Vùng Miền</h4>
+                <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px dashed #eee; flex-shrink: 0;" class="hide-scrollbar">
+                    <div class="reg-pill active" onclick="filterRegion('all')">Mọi vùng</div>
+                    <div class="reg-pill" onclick="filterRegion('taybac')">Tây Bắc</div>
+                    <div class="reg-pill" onclick="filterRegion('bacbo')">Bắc Bộ</div>
+                    <div class="reg-pill" onclick="filterRegion('mientrung')">Miền Trung</div>
+                    <div class="reg-pill" onclick="filterRegion('taynguyen')">Tây Nguyên</div>
+                    <div class="reg-pill" onclick="filterRegion('miennam')">Miền Nam</div>
+                    <div class="reg-pill" onclick="filterRegion('quocte')">Quốc Tế</div>
+                </div>
+
+                <div id="filtered-food-list" style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+                </div>
+            </div>
+        </div>
+
+        <div id="suggest-menu-modal" class="modal-overlay">
+            <div class="modal-box">
+                <div style="width: 70px; height: 70px; background: #E8F5E9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; color: var(--primary); font-size: 35px;"><i class="fas fa-check-circle"></i></div>
+                <h3 style="margin-top: 0; color: var(--text); font-size: 20px;">Lên thực đơn thành công!</h3>
+                <p style="color: #555; font-size: 14px; margin-bottom: 5px;">Eat Check đã thiết kế bữa ăn chuẩn khoa học dựa trên chỉ số cơ thể của bạn.</p>
+                <div style="font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 20px;">~ <span id="suggest-modal-cal">0</span> Kcal</div>
+                <div class="modal-actions"><button class="btn-confirm" onclick="closeSuggestModal()">Xem ngay</button></div>
+            </div>
+        </div>
+
+        <div id="exercise-modal" class="modal-overlay">
+            <div class="modal-box">
+                <h3 style="margin-top: 0; color: var(--text); font-size: 20px;">Thêm Hoạt Động</h3>
+                <input type="time" id="exercise-time-input" class="app-input" value="17:00" style="margin-bottom: 10px;">
+                <select id="exercise-select" class="app-input" style="margin-bottom: 10px;">
+                    <option value="chaybo">Chạy bộ</option>
+                    <option value="dapxe">Đạp xe</option>
+                    <option value="gym">Tập Gym</option>
+                    <option value="yoga">Yoga</option>
+                    <option value="boiloi">Bơi lội</option>
+                    <option value="nhayday">Nhảy dây</option>
+                </select>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                    <input type="number" id="exercise-duration" class="app-input" value="30" style="margin: 0;">
+                    <span style="font-weight: bold; color: #555;">Phút</span>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeExerciseModal()">Huỷ</button>
+                    <button class="btn-confirm" onclick="confirmAddExercise()" style="background: var(--secondary);">LƯU</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-welcome" class="screen active">
+            <div id="bg-welcome" class="pattern-container"></div>
+            <div class="header" style="margin-top: 80px;">
+                <div style="position: relative; display: inline-block;">
+                    <img src="EAT CHECK LOGO.jpg" alt="Eat Check Logo" style="width: 120px; height: auto; border-radius: 30px; box-shadow: 0 10px 30px rgba(0, 177, 79, 0.15); margin: 0 auto 10px;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1046/1046747.png'">
+                </div>
+                <h1 style="color: var(--primary); margin: 10px 0; font-size: 36px; font-weight: 800;">EAT CHECK</h1>
+                <p style="color: #666; font-weight: bold;">Trợ lý dinh dưỡng thông minh</p>
+            </div>
+            <div class="glass-card" style="margin: 20px; text-align: center; border-left: 5px solid var(--primary);">
+                <h3 style="color: var(--primary); margin-top: 0;">Thân gửi bạn!</h3>
+                <p class="hand-font" style="margin: 0; line-height: 1.5;">Eat Check ở đây không để phán xét, mà để giúp bạn tìm thấy sự cân bằng một cách nhẹ nhàng nhất. Không cần kiêng khem, chỉ cần hiểu và điều chỉnh chút thôi!</p>
+            </div>
+            <div style="padding: 0 20px; margin-top: auto;"><button class="btn-start" onclick="goto('screen-login')">BẮT ĐẦU NGAY</button></div>
+        </div>
+
+        <div id="screen-login" class="screen">
+            <div id="bg-login" class="pattern-container"></div>
+            <div class="header" style="margin-top: 60px;">
+                <i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i>
+                <div style="position: relative; display: inline-block;"><img src="EAT CHECK LOGO.jpg" alt="Logo" style="width: 120px; border-radius: 30px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); margin: 0 auto;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1046/1046747.png'"></div>
+            </div>
+            <div style="padding: 0 20px; position: relative; z-index: 2;">
+                <input type="text" id="login-name" class="app-input pill-input" placeholder="Tên người dùng">
+                <input type="password" class="app-input pill-input" placeholder="Mật khẩu">
+                <div class="login-links"><span style="color: var(--primary); font-weight: bold;">Đăng ký ngay</span><span>Quên mật khẩu?</span></div>
+                <button class="btn-start" onclick="login()">Đăng Nhập</button>
+                <div class="social-login" style="margin-top: 30px;">
+                    <p style="color: #999; font-size: 13px; text-align: center; margin-bottom: 15px;">Hoặc đăng nhập bằng</p>
+                    <div class="social-icons" style="display: flex; justify-content: center; gap: 20px;">
+                        <div class="s-icon" style="color: #DB4437; background: white; border: 1px solid #eee;"><i class="fab fa-google"></i></div>
+                        <div class="s-icon" style="color: #4267B2; background: white; border: 1px solid #eee;"><i class="fab fa-facebook-f"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-home" class="screen" style="padding: 0; background: var(--bg-gray);">
+            <div style="background: white; padding: 20px; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+                <div style="display: flex; align-items: center; margin-bottom: 20px; margin-top: 10px;">
+                    <i class="fas fa-arrow-left" style="font-size: 22px; color: #1C1C1E; margin-right: 15px; cursor: pointer;" onclick="goBack()"></i>
+                    <h2 style="margin: 0; color: var(--text); font-size: 22px;">Trang chủ</h2>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="xanh-search-bar" style="flex: 1; margin: 0;" onclick="openNormalSearch()">
+                        <i class="fas fa-search" style="color: #999;"></i> Bạn muốn ăn gì hôm nay?
+                    </div>
+                    <div style="width: 50px; height: 50px; background: var(--primary); color: white; border-radius: 18px; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,177,79,0.2);" onclick="openCategoryFilter()">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <div style="font-weight: 700; color: #333; font-size: 15px; display: flex; align-items: center; gap: 8px;"><i class="fas fa-sparkles" style="color: var(--primary);"></i> Cùng lên kế hoạch ăn uống nào!</div>
+                    <div class="pill-badge" onclick="goto('screen-plan')"><i class="fas fa-calendar-alt" style="color: var(--secondary);"></i> Lên thực đơn</div>
+                </div>
+            </div>
+
+            <div style="padding: 20px;">
+                <div class="xanh-main-cards">
+                    <div class="xanh-card card-blue" onclick="openNormalSearch()">
+                        <div class="xanh-card-title">Kiểm tra<br>bữa ăn</div>
+                        <div class="xanh-card-icon-box"><i class="fas fa-camera"></i></div>
+                    </div>
+                    <div class="xanh-card card-orange" onclick="goto('screen-handbook')">
+                        <div class="xanh-card-title">Cẩm nang<br>dinh dưỡng</div>
+                        <div class="xanh-card-icon-box" style="background: #FFF3E0; color: #FF9800;"><i class="fas fa-book-open"></i></div>
+                    </div>
+                </div>
+
+                <h4 style="margin: 25px 0 15px 5px; color: #333; font-size: 16px; font-weight: 800;">Dịch vụ khác</h4>
+                <div class="xanh-grid">
+                    <div class="xanh-grid-item" onclick="goto('screen-plan')"><div class="xanh-icon bg-light-purple"><i class="fas fa-list-alt"></i></div><span>Thực đơn</span></div>
+                    <div class="xanh-grid-item" onclick="goto('screen-history')"><div class="xanh-icon bg-light-green"><i class="fas fa-chart-pie"></i></div><span>Lịch sử</span></div>
+                    <div class="xanh-grid-item" onclick="goto('screen-user')"><div class="xanh-icon bg-light-blue"><i class="fas fa-user"></i></div><span>Hồ sơ</span></div>
+                    <div class="xanh-grid-item" onclick="goto('screen-settings')"><div class="xanh-icon bg-light-gray"><i class="fas fa-cog"></i></div><span>Cài đặt</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-input" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 id="search-title">Kiểm tra bữa ăn</h3></div>
+            
+            <div id="time-picker-section" style="display: none; margin-bottom: 15px;">
+                <p style="font-weight: bold; color: var(--text); margin: 0 0 5px 5px;">Chọn giờ ăn:</p>
+                <input type="time" id="meal-time-input" class="app-input" value="07:00">
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+                <div class="xanh-search-bar" style="flex: 1; border: 1px solid var(--primary); background: white;">
+                    <i class="fas fa-search" style="color: var(--primary);"></i>
+                    <input type="text" id="meal-input" placeholder="Nhập tên món (VD: Phở khô, Bánh căn...)" style="border: none; outline: none; flex: 1; font-size: 15px; font-weight: bold; width: 100%;">
+                </div>
+                <div style="width: 50px; height: 50px; background: #E8F5E9; color: var(--primary); border-radius: 18px; display: flex; justify-content: center; align-items: center; font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,177,79,0.1);" onclick="openCategoryFilter()">
+                    <i class="fas fa-list"></i>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <p style="font-weight: 800; color: #333; font-size: 15px; margin: 0 0 12px 5px;"><i class="fas fa-fire" style="color: #FF8F00;"></i> Tìm kiếm phổ biến</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <div class="suggest-pill" onclick="document.getElementById('meal-input').value='Phở bò'; analyzeMeal();">🍜 Phở bò</div>
+                    <div class="suggest-pill" onclick="document.getElementById('meal-input').value='Cơm tấm'; analyzeMeal();">🍛 Cơm tấm</div>
+                    <div class="suggest-pill" onclick="document.getElementById('meal-input').value='Hàu sữa'; analyzeMeal();">🦪 Hàu sữa</div>
+                    <div class="suggest-pill" onclick="document.getElementById('meal-input').value='Bánh mì Việt Nam'; analyzeMeal();">🥖 Bánh mì</div>
+                    <div class="suggest-pill" onclick="document.getElementById('meal-input').value='Trà sữa trân châu'; analyzeMeal();">🧋 Trà sữa</div>
+                    <div class="suggest-pill" onclick="document.getElementById('meal-input').value='Bánh tráng trộn'; analyzeMeal();">🥗 Bánh tráng trộn</div>
+                </div>
+            </div>
+            
+            <div class="glass-card" style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border: none; display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                <div style="width: 45px; height: 45px; background: white; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 24px; flex-shrink: 0;">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h4 style="margin: 0 0 5px 0; color: #2E7D32; font-size: 15px; font-weight: 800;">Mẹo tra cứu</h4>
+                    <p style="margin: 0; font-size: 13px; color: #388E3C; line-height: 1.4; font-weight: bold;">Hệ thống AI hỗ trợ nhận diện hàng trăm đặc sản vùng miền. Bấm nút danh sách để khám phá!</p>
+                </div>
+            </div>
+
+            <div class="glass-card" style="height: 100px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--primary); margin-bottom: 20px; cursor: pointer; border: 2px dashed var(--primary); background: transparent; box-shadow: none;" onclick="alert('Tính năng Quét Camera đang được phát triển!')">
+                <i class="fas fa-camera" style="font-size: 28px; margin-bottom: 8px;"></i>
+                <p style="font-weight: 800; margin: 0; font-size: 15px;">Quét hình ảnh món ăn</p>
+            </div>
+            
+            <button class="btn-start" style="margin-top: auto;" onclick="analyzeMeal()">XÁC NHẬN</button>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Chi tiết Bữa ăn</h3></div>
+            <div class="glass-card" style="text-align: center; margin-bottom: 20px;">
+                
+                <div id="result-food-icon" style="font-size: 50px; margin-bottom: 10px;">🍲</div>
+                <h2 id="result-name" style="margin-top: 0; color: var(--text); font-size: 24px;">Món ăn</h2>
+                
+                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <div style="background: #E8F5E9; color: var(--primary); padding: 8px 15px; border-radius: 20px; font-size: 13px; font-weight: bold;" id="base-cal-display">Calo nền: 0 Kcal</div>
+                    <div class="qty-control">
+                        <button onclick="changeBaseQty(-1)"><i class="fas fa-minus"></i></button>
+                        <span id="base-qty-display">1</span>
+                        <button onclick="changeBaseQty(1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <div id="calorie-donut" style="width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(var(--primary) 0% 100%); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; transition: background 0.3s ease;">
+                    <div style="width: 110px; height: 110px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <h2 style="margin: 0; color: #333; font-size: 28px; transition: transform 0.2s;" id="result-cal-total">0</h2>
+                        <span style="font-size: 11px; color: #888; font-weight: bold;">TỔNG KCAL</span>
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 14px; line-height: 1.5; margin:0;" id="result-fact">Đang tải...</p>
+            </div>
+            
+            <div id="topping-section" style="display: none; position: relative; z-index: 2; margin-bottom: 20px;">
+                <h4 style="margin: 0 0 10px 5px; color: #333; font-size: 16px;"><i class="fas fa-fire" style="color: var(--secondary);"></i> Chế biến / Topping ăn kèm:</h4>
+                <div id="topping-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                <button id="btn-show-more-toppings" class="btn-show-more" style="display: none;" onclick="toggleToppings()">Xem thêm <i class="fas fa-chevron-down"></i></button>
+            </div>
+            
+            <button class="btn-start" id="btn-save-analysis" onclick="saveToHistoryFromAnalysis()">XÁC NHẬN</button>
+        </div>
+
+        <div id="screen-plan" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Quản Lý Thực Đơn</h3></div>
+            
+            <div class="elegant-date-picker">
+                <button class="date-btn" onclick="changePlanDate(-1)"><i class="fas fa-chevron-left"></i></button>
+                <div class="date-display" onclick="document.getElementById('hidden-date-input').showPicker()">
+                    <i class="fas fa-calendar-alt"></i> <span id="plan-date-text">Hôm nay</span>
+                </div>
+                <button class="date-btn" onclick="changePlanDate(1)"><i class="fas fa-chevron-right"></i></button>
+                <input type="date" id="hidden-date-input" style="opacity:0; position:absolute; width:0; height:0;" onchange="syncPlanDate(this.value)">
+            </div>
+
+            <div class="glass-card" style="background: linear-gradient(135deg, var(--primary) 0%, #2E7D32 100%); color: white; border: none; padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div><span style="font-size: 13px; opacity: 0.9;">Nạp thực tế / Mục tiêu</span><br>
+                        <b style="font-size: 32px;" id="plan-net-cal">0</b>
+                        <span style="font-size: 16px; opacity: 0.9;"> / <span id="plan-target-cal">2000</span></span>
+                    </div>
+                    <i class="fas fa-bullseye" style="font-size: 40px; color: #FFD700;"></i>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; font-size: 13px;">
+                    <span>Ăn uống: <b id="plan-intake-cal">0</b></span>
+                    <span>Tập luyện: <b id="plan-burn-cal">0</b></span>
+                </div>
+            </div>
+
+            <button class="btn-start" style="background: white; border: 1px solid var(--primary); color: var(--primary); box-shadow: none; margin-bottom: 10px;" onclick="suggestMenuByBMI()">
+                <i class="fas fa-magic"></i> Gợi ý Thực Đơn Thông Minh
+            </button>
+
+            <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px;">
+                <button class="btn-start" style="flex: 1; margin: 0; font-size: 14px; padding: 12px;" onclick="openAddMealForPlan()">+ Thêm Món Ăn</button>
+                <button class="btn-start" style="flex: 1; margin: 0; font-size: 14px; padding: 12px; background: var(--secondary);" onclick="openExerciseModal()">+ Thêm Vận Động</button>
+            </div>
+            
+            <div id="plan-meal-list"></div>
+        </div>
+
+        <div id="screen-history" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Lịch Sử</h3></div>
+            <div class="glass-card" style="padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <button class="cal-nav-btn" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="cal-month-year" style="margin: 0; font-size: 18px; color: var(--primary);">Tháng 4 / 2026</h3>
+                    <button class="cal-nav-btn" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="calendar-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+                <div class="calendar-grid" id="calendar"></div>
+            </div>
+        </div>
+
+        <div id="screen-history-detail" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 id="history-date-title">Ngày ...</h3></div>
+            <div class="glass-card" style="background: var(--primary); color: white; border: none; padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div><span style="font-size: 14px; opacity: 0.9;">Thực nhận</span><br><b style="font-size: 36px;" id="history-net-cal">0</b><span style="font-size: 16px;"> Kcal</span></div>
+                    <i class="fas fa-calendar-check" style="font-size: 45px; color: #E8F5E9;"></i>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; font-size: 13px;">
+                    <span>Ăn: <b id="history-intake-cal">0</b></span>
+                    <span>Đốt: <b id="history-burn-cal">0</b></span>
+                </div>
+            </div>
+
+            <div id="history-feedback-box" class="glass-card" style="border-left: 5px solid var(--secondary); background: #FFF3E0;">
+                <h4 style="margin: 0 0 5px 0; color: #E65100;"><i class="fas fa-comment-medical"></i> Đánh giá từ Eat Check:</h4>
+                <p id="history-feedback-text" style="margin: 0; color: #555; font-size: 14px; line-height: 1.5;"></p>
+            </div>
+            
+            <h4 style="margin: 20px 0 10px 5px; font-size: 16px;">Chi tiết hoạt động:</h4>
+            <div id="history-meal-list"></div>
+        </div>
+
+        <div id="screen-user" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Hồ Sơ Của Tôi</h3></div>
+            <div class="glass-card" style="text-align: center; border: none; background: white;">
+                <div class="avatar-circle"><img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" style="width: 60px;"></div>
+                <h3 style="margin: 5px 0 0 0;" id="profile-name">Người dùng</h3>
+                <p style="color: var(--primary); margin: 5px 0 0 0; font-size: 14px; font-weight: bold;" id="u-goal-text">Mục tiêu: Giữ cân</p>
+                <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+                    <div style="text-align: center; flex: 1;"><div style="font-size: 18px; font-weight: bold; color: var(--primary);" id="u-height">160cm</div><div style="font-size: 12px; color: #888;">Chiều cao</div></div>
+                    <div style="text-align: center; flex: 1;"><div style="font-size: 18px; font-weight: bold; color: var(--primary);" id="u-weight">55kg</div><div style="font-size: 12px; color: #888;">Cân nặng</div></div>
+                    <div style="text-align: center; flex: 1;">
+                        <div style="font-size: 18px; font-weight: bold; color: var(--primary);" id="u-bmi">21.5</div>
+                        <div style="font-size: 12px; font-weight:bold;" id="u-bmi-status">Bình thường</div>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-item" onclick="goto('screen-info-edit')"><span><i class="fas fa-user-edit" style="color: var(--secondary); width: 25px;"></i> Chỉnh sửa chỉ số cơ thể</span><i class="fas fa-chevron-right" style="color: #ccc;"></i></div>
+            <div class="settings-item" onclick="goto('screen-settings')"><span><i class="fas fa-cog" style="color: #555; width: 25px;"></i> Cài đặt tài khoản</span><i class="fas fa-chevron-right" style="color: #ccc;"></i></div>
+        </div>
+
+        <div id="screen-info-edit" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Chỉ Số Cơ Thể</h3></div>
+            <div class="glass-card">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div><p style="font-weight:bold; margin: 0 0 5px 0;">Giới tính</p><select id="edit-gender" class="app-input" style="margin: 0;"><option value="male">Nam</option><option value="female">Nữ</option></select></div>
+                    <div><p style="font-weight:bold; margin: 0 0 5px 0;">Tuổi</p><input type="number" id="edit-age" class="app-input" style="margin: 0;"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div><p style="font-weight:bold; margin: 0 0 5px 0;">Cao (cm)</p><input type="number" id="edit-height-input" class="app-input" style="margin: 0;"></div>
+                    <div><p style="font-weight:bold; margin: 0 0 5px 0;">Nặng (kg)</p><input type="number" id="edit-weight-input" class="app-input" style="margin: 0;"></div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <p style="font-weight:bold; margin: 0 0 5px 0;">Mức độ vận động</p>
+                    <select id="edit-activity" class="app-input" style="margin: 0;">
+                        <option value="1.2">Ít vận động (Văn phòng)</option>
+                        <option value="1.375">Vận động nhẹ (1-3 ngày/tuần)</option>
+                        <option value="1.55">Vận động vừa (Tập 3-5 ngày/tuần)</option>
+                        <option value="1.725">Vận động nhiều (6-7 ngày/tuần)</option>
+                        <option value="1.9">Vận động cực nhiều (VĐV)</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <p style="font-weight:bold; margin: 0 0 5px 0; color: var(--primary);">Mục tiêu của bạn</p>
+                    <select id="edit-goal" class="app-input" style="margin: 0; border-color: var(--primary);">
+                        <option value="lose">Giảm cân</option>
+                        <option value="maintain">Giữ cân / Duy trì</option>
+                        <option value="gain">Tăng cân</option>
+                    </select>
+                </div>
+                <button class="btn-start" onclick="saveProfileData()">LƯU HỒ SƠ</button>
+            </div>
+        </div>
+
+        <div id="screen-settings" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Cài Đặt</h3></div>
+            <div class="settings-item" onclick="goto('screen-language')"><span><i class="fas fa-language" style="color: var(--primary); width: 25px;"></i> Ngôn Ngữ</span><span id="lang-display" style="color: #888; font-size: 14px;">Tiếng Việt ></span></div>
+            <div class="settings-item" onclick="goto('screen-name-change')"><span><i class="fas fa-font" style="color: orange; width: 25px;"></i> Đổi Tên</span><i class="fas fa-chevron-right" style="color: #ccc;"></i></div>
+            <div class="settings-item" onclick="goto('screen-password')"><span><i class="fas fa-lock" style="color: slateblue; width: 25px;"></i> Đổi Mật Khẩu</span><i class="fas fa-chevron-right" style="color: #ccc;"></i></div>
+            <div class="settings-item" onclick="goto('screen-privacy')"><span><i class="fas fa-user-shield" style="color: #4CAF50; width: 25px;"></i> Quyền riêng tư</span><i class="fas fa-chevron-right" style="color: #ccc;"></i></div>
+            <div class="settings-item" onclick="alert('Đã đăng xuất!')"><span style="color: red;"><i class="fas fa-sign-out-alt" style="width: 25px;"></i> Đăng xuất</span></div>
+        </div>
+
+        <div id="screen-language" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Ngôn Ngữ</h3></div><div class="glass-card" style="padding: 5px;"><div class="lang-item selected" onclick="selectLang(this, 'Tiếng Việt')"><span>Tiếng Việt</span><i class="fas fa-check lang-check"></i></div><div class="lang-item" onclick="selectLang(this, 'English')"><span>English</span><i class="fas fa-check lang-check"></i></div><div class="lang-item" onclick="selectLang(this, '中文')"><span>中文 (Tiếng Trung)</span><i class="fas fa-check lang-check"></i></div><div class="lang-item" onclick="selectLang(this, '日本語')"><span>日本語 (Tiếng Nhật)</span><i class="fas fa-check lang-check"></i></div><div class="lang-item" onclick="selectLang(this, '한국어')"><span>한국어 (Tiếng Hàn)</span><i class="fas fa-check lang-check"></i></div></div></div>
+        <div id="screen-name-change" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Đổi Tên</h3></div><div class="glass-card"><input type="text" id="new-username-input" class="app-input" placeholder="Nhập tên mới..."><button class="btn-start" onclick="updateName()">LƯU</button></div></div>
+        <div id="screen-password" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Đổi Mật Khẩu</h3></div><div class="glass-card"><input type="password" class="app-input" placeholder="******"><input type="password" class="app-input" placeholder="Mật khẩu mới"><button class="btn-start" onclick="updatePassword()">CẬP NHẬT</button></div></div>
+        <div id="screen-privacy" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Quyền Riêng Tư</h3></div><div class="glass-card"><div class="privacy-item"><div class="privacy-info"><div class="privacy-icon"><i class="fas fa-map-marker-alt"></i></div><b>Vị trí</b></div><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div><div class="privacy-item" style="border:none;"><div class="privacy-info"><div class="privacy-icon"><i class="fas fa-camera"></i></div><b>Camera</b></div><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div></div></div>
+
+        <div id="screen-handbook" class="screen">
+            <div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3>Cẩm Nang</h3></div>
+            
+            <div class="handbook-card" onclick="goto('screen-hb-1')"><div class="hb-icon" style="background: #E3F2FD; color: #1976D2;"><i class="fas fa-tint"></i></div><div><b>Uống nước đúng cách</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Bí quyết thanh lọc cơ thể</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-2')"><div class="hb-icon" style="color: orange; background: #FFF3E0;"><i class="fas fa-bread-slice"></i></div><div><b>Tinh bột: Bạn hay thù?</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Hiểu đúng về Carbohydrate</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-3')"><div class="hb-icon" style="color: red; background: #FFEBEE;"><i class="fas fa-drumstick-bite"></i></div><div><b>Nguồn Protein tự nhiên</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Phát triển và duy trì cơ bắp</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-4')"><div class="hb-icon" style="color: #4CAF50; background: #E8F5E9;"><i class="fas fa-seedling"></i></div><div><b>Ăn chay đủ chất</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Thực đơn xanh, khỏe mạnh</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-5')"><div class="hb-icon" style="color: purple; background: #F3E5F5;"><i class="fas fa-calculator"></i></div><div><b>Kiến thức TDEE & BMR</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Chìa khóa quản lý cân nặng</span></div></div>
+            
+            <div class="handbook-card" onclick="goto('screen-hb-6')"><div class="hb-icon" style="color: #E91E63; background: #FCE4EC;"><i class="fas fa-candy-cane"></i></div><div><b>Nhận diện đường ẩn</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Kiểm soát lượng đường nạp vào</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-7')"><div class="hb-icon" style="color: #795548; background: #EFEBE9;"><i class="fas fa-bacon"></i></div><div><b>Chất béo Tốt và Xấu</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Bảo vệ sức khỏe tim mạch</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-8')"><div class="hb-icon" style="color: #3F51B5; background: #E8EAF6;"><i class="fas fa-bed"></i></div><div><b>Giấc ngủ và cân nặng</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Sự liên hệ mật thiết ít ai ngờ</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-9')"><div class="hb-icon" style="color: #009688; background: #E0F2F1;"><i class="fas fa-hourglass-half"></i></div><div><b>Nhịn ăn gián đoạn (IF)</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Phương pháp khoa học hiệu quả</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-10')"><div class="hb-icon" style="color: #FFC107; background: #FFF8E1;"><i class="fas fa-pills"></i></div><div><b>Vitamin và Khoáng chất</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Nền tảng của hệ miễn dịch</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-11')"><div class="hb-icon" style="color: #8BC34A; background: #F1F8E9;"><i class="fas fa-apple-alt"></i></div><div><b>Đồ ăn vặt lành mạnh</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Lựa chọn thông minh cho bữa phụ</span></div></div>
+            <div class="handbook-card" onclick="goto('screen-hb-12')"><div class="hb-icon" style="color: #FF5722; background: #FBE9E7;"><i class="fas fa-running"></i></div><div><b>Phục hồi sau tập luyện</b><br><span style="font-size: 13px; color: #666; font-weight: 500;">Dinh dưỡng tối ưu cho cơ thể</span></div></div>
+        </div>
+
+        <div id="screen-hb-1" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Uống nước đúng cách</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Nước chiếm phần lớn trọng lượng cơ thể và đóng vai trò sinh tử trong mọi hoạt động trao đổi chất. Thiếu nước không chỉ gây mệt mỏi mà còn làm chậm quá trình đốt cháy mỡ thừa.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-check-circle" style="color:var(--primary); margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Nhu cầu tiêu chuẩn là khoảng 2 lít nước mỗi ngày, nhưng con số này cần tăng lên nếu bạn có tập luyện thể thao hoặc làm việc ngoài trời nắng nóng.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-check-circle" style="color:var(--primary); margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Thời điểm lý tưởng nhất để bù nước là ngay sau khi thức dậy nhằm khởi động lại hệ tiêu hóa. Bạn cũng nên tạo thói quen uống một cốc nước nhỏ trước các bữa ăn để hỗ trợ dạ dày.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-check-circle" style="color:var(--primary); margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Khát là tín hiệu báo động trễ của cơ thể. Hãy chủ động uống từng ngụm nhỏ rải rác đều đặn trong suốt cả ngày làm việc.</p></div></div></div>
+        <div id="screen-hb-2" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Tinh bột: Bạn hay thù?</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Tinh bột là nguồn cung cấp năng lượng chủ đạo cho não bộ và cơ bắp. Việc loại bỏ hoàn toàn tinh bột ra khỏi khẩu phần ăn có thể dẫn đến suy nhược và rối loạn chuyển hóa lâu dài.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-thumbs-up" style="color:#388E3C; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Tinh bột tốt thường hấp thụ chậm, dồi dào chất xơ giúp bạn no lâu và ổn định lượng đường huyết. Khoai lang, yến mạch, gạo lứt và các loại đậu là những đại diện tiêu biểu.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-thumbs-down" style="color:#D32F2F; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Tinh bột xấu bị tiêu hóa cực nhanh, tạo ra những đợt tăng vọt insulin đột ngột khiến bạn mau đói và dễ tích mỡ bụng. Cơm trắng, bánh mì trắng và đồ ngọt công nghiệp thuộc nhóm này.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-lightbulb" style="color:#FF9800; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Một chiến lược hiệu quả là thay thế khoảng một nửa lượng cơm trắng hằng ngày bằng các loại tinh bột chậm để kiểm soát cân nặng một cách bền vững.</p></div></div></div>
+        <div id="screen-hb-3" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Nguồn Protein tự nhiên</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Chất đạm đóng vai trò xây dựng lại các tế bào và duy trì khối lượng cơ bắp. Một chế độ ăn giàu đạm cũng làm tăng hiệu ứng sinh nhiệt, giúp cơ thể đốt cháy nhiều calo hơn trong quá trình tiêu hóa.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-info-circle" style="color:var(--primary); margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Thịt trắng như ức gà cung cấp hàm lượng đạm nạc rất cao mà hầu như không có chất béo, vô cùng lý tưởng cho việc giảm mỡ.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-info-circle" style="color:var(--primary); margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Trứng gà là nguồn đạm hoàn chỉnh có mức giá rất dễ tiếp cận. Lòng đỏ trứng chứa lượng cholesterol an toàn và nhiều vi chất bảo vệ thị lực.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-info-circle" style="color:var(--primary); margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Hải sản và các loại cá béo như cá hồi không chỉ dồi dào protein mà còn cung cấp thêm omega-3 bảo vệ hệ tim mạch.</p></div></div></div>
+        <div id="screen-hb-4" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Ăn chay đủ chất</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Lựa chọn thực đơn không thịt đang trở nên phổ biến để bảo vệ môi trường và thanh lọc cơ thể. Thử thách lớn nhất là phải biết cách đa dạng hóa nguồn nguyên liệu để tránh tình trạng suy nhược do thiếu vi chất.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-seedling" style="color:#4CAF50; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Đậu nành, đậu hũ và tempeh là những lựa chọn xuất sắc mang lại chuỗi axit amin tương đối đầy đủ không thua kém đạm động vật.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-seedling" style="color:#4CAF50; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Chất sắt từ thực vật khó hấp thụ hơn sắt từ thịt đỏ. Bạn có thể cải thiện điều này bằng cách dùng kèm các loại trái cây chứa nhiều vitamin C trong cùng bữa ăn.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-seedling" style="color:#4CAF50; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Đừng quên bổ sung vitamin B12 thông qua các loại thực phẩm tăng cường hoặc viên uống hỗ trợ, bởi vi chất này hầu như không tồn tại trong thế giới thực vật.</p></div></div></div>
+        <div id="screen-hb-5" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Kiến thức TDEE & BMR</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Quản lý cân nặng suy cho cùng là một bài toán cân bằng năng lượng. Hiểu rõ hai chỉ số này sẽ giúp bạn hoàn toàn làm chủ được vóc dáng của mình.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-fire" style="color:#E65100; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Chỉ số BMR biểu thị mức năng lượng tối thiểu mà các hệ cơ quan cần để duy trì sự sống ngay cả khi bạn nằm bất động trên giường suốt ngày.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-fire" style="color:#E65100; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Chỉ số TDEE bao hàm toàn bộ lượng calo tiêu hao trong hai mươi bốn giờ, bao gồm cả BMR cộng thêm năng lượng dùng cho tiêu hóa thức ăn và mọi hoạt động thể chất.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-fire" style="color:#E65100; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Cốt lõi của việc giảm mỡ là phải thiết lập một thực đơn nạp vào ít hơn mức TDEE, buộc cơ thể phải mở kho dự trữ mỡ thừa để bù đắp sự thiếu hụt này.</p></div></div></div>
+        
+        <div id="screen-hb-6" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Nhận diện đường ẩn</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Đường tinh luyện là thủ phạm số một gây ra tình trạng béo phì và lão hóa da sớm. Tổ chức Y tế Thế giới khuyến cáo một người trưởng thành khỏe mạnh nên khống chế lượng đường tiêu thụ dưới mức 25 gram mỗi ngày.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-search" style="color:#E91E63; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Rất nhiều thực phẩm có vị mặn như nước sốt cà chua, bánh mì hay tương đen vẫn chứa hàm lượng đường công nghiệp cực kỳ lớn nhằm cân bằng hương vị.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-search" style="color:#E91E63; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Khi đọc bảng thành phần nguyên liệu, nếu bạn thấy những cụm từ như siro bắp hàm lượng fructose cao, mật mía hay mạch nha, đó chính là những biến thể ẩn danh của đường.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-search" style="color:#E91E63; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Những loại thức uống như nước ép trái cây đóng hộp hay trà sữa thường vượt xa hạn mức an toàn của cả một ngày chỉ với một khẩu phần duy nhất.</p></div></div></div>
+        <div id="screen-hb-7" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Chất béo Tốt và Xấu</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Không phải loại chất béo nào cũng đáng sợ. Thực chất, dung nạp đúng loại chất béo là điều kiện bắt buộc để hòa tan các vitamin A, D, E và K vào cơ thể.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-heart" style="color:#4CAF50; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Chất béo không bão hòa đơn và đa được xem là nhóm thân thiện với trái tim. Nguồn cung cấp tuyệt vời bao gồm quả bơ, dầu ô liu và các loại hạt dinh dưỡng.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-exclamation-triangle" style="color:#FF9800; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Chất béo bão hòa có trong mỡ động vật và bơ sữa cần được kiểm soát chặt chẽ để không làm tăng cholesterol xấu trong máu.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-ban" style="color:#D32F2F; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Chất béo chuyển hóa nhân tạo thường ẩn mình trong bánh quy công nghiệp và khoai tây chiên giòn. Nhóm này bị cấm vì độc tính cao đối với mạch máu.</p></div></div></div>
+        <div id="screen-hb-8" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Giấc ngủ và cân nặng</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Một chế độ dinh dưỡng hoàn hảo và lịch tập luyện gắt gao sẽ trở nên vô nghĩa nếu bạn liên tục thức khuya và thiếu ngủ.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-moon" style="color:#3F51B5; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Tình trạng thiếu ngủ kích thích não bộ tiết ra nhiều hormone báo đói, khiến bạn thèm ăn dữ dội, đặc biệt là khao khát các món đồ ngọt và thức ăn nhanh.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-moon" style="color:#3F51B5; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Việc thức khuya cũng đẩy mức độ căng thẳng của cơ thể lên cao, làm cản trở nghiêm trọng quá trình giải phóng mỡ thừa ra khỏi các mô dự trữ.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-moon" style="color:#3F51B5; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Hãy cố gắng duy trì một nhịp sinh học đều đặn với ít nhất bảy tiếng chìm trong giấc ngủ sâu mỗi đêm để tối ưu hóa hiệu suất trao đổi chất.</p></div></div></div>
+        <div id="screen-hb-9" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Nhịn ăn gián đoạn (IF)</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Nhịn ăn gián đoạn không phải là việc ép buộc bản thân bỏ đói hoàn toàn, mà là phương pháp sắp xếp lại khung thời gian dùng bữa sao cho phù hợp với nhịp sinh học tự nhiên.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-clock" style="color:#009688; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Mô hình phổ biến nhất hiện nay là tập trung toàn bộ khẩu phần ăn vào một cửa sổ tám tiếng, sau đó để hệ tiêu hóa nghỉ ngơi hoàn toàn trong mười sáu tiếng tiếp theo.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-clock" style="color:#009688; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Khoảng thời gian trống này tạo điều kiện lý tưởng cho cơ thể kích hoạt cơ chế dọn dẹp tế bào cũ yếu, đồng thời sử dụng triệt để lượng chất béo dự trữ làm nguồn năng lượng thay thế.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-clock" style="color:#009688; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Trong suốt những giờ nhịn ăn, bạn vẫn có thể uống nước lọc, cà phê đen nguyên chất hoặc trà không đường để xua tan cảm giác cồn cào.</p></div></div></div>
+        <div id="screen-hb-10" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Vitamin và Khoáng chất</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Mặc dù chỉ chiếm một tỷ trọng rất nhỏ bé trong cấu trúc bữa ăn, các vi chất dinh dưỡng lại nắm giữ vai trò quyết định đối với chức năng miễn dịch và sức khỏe tổng thể.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-apple-alt" style="color:#FFC107; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Nhóm vitamin tan trong nước như C và B không được lưu trữ lâu trong cơ thể, do đó chúng đòi hỏi phải được tiếp nạp liên tục hằng ngày từ rau củ quả tươi.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-apple-alt" style="color:#FFC107; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Canxi và vitamin D là bộ đôi không thể tách rời giúp định hình mật độ xương chắc khỏe. Bạn có thể dễ dàng nhận thêm vitamin D thông qua việc phơi nắng buổi sáng.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-apple-alt" style="color:#FFC107; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Hầu hết các trường hợp thiếu hụt vi chất đều có thể được khắc phục tự nhiên nếu bạn thiết kế một bàn ăn phong phú, rực rỡ nhiều màu sắc từ các loại thực vật khác nhau.</p></div></div></div>
+        <div id="screen-hb-11" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Đồ ăn vặt lành mạnh</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Những cơn đói vặt giữa buổi thường làm hỏng mọi nỗ lực ăn kiêng nếu bạn phản xạ theo thói quen bóc một gói bánh ngọt hay gọi một ly trà sữa.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-cookie" style="color:#8BC34A; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Một nắm nhỏ các hạt dinh dưỡng rang mộc nguyên vị luôn mang lại cảm giác giòn tan vui miệng và cung cấp lượng chất béo tốt dồi dào để xoa dịu dạ dày.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-cookie" style="color:#8BC34A; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Sữa chua Hy Lạp kết hợp cùng vài lát trái cây tươi mọng nước là món phụ hoàn hảo chứa hàm lượng đạm rất cao và hỗ trợ tích cực cho đường ruột.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-cookie" style="color:#8BC34A; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Nếu cần giải tỏa căng thẳng bằng đồ ngọt, một thanh sô cô la đen nguyên chất với hàm lượng ca cao trên bảy mươi phần trăm sẽ là một sự nuông chiều bản thân có kiểm soát.</p></div></div></div>
+        <div id="screen-hb-12" class="screen"><div class="header"><i class="fas fa-arrow-left btn-back-home" onclick="goBack()"></i><h3 style="font-size: 20px;">Phục hồi sau tập luyện</h3></div><div class="glass-card" style="padding: 25px;"><p style="color: #555; line-height: 1.6; margin-top: 0;">Khung thời gian ba mươi đến bốn mươi lăm phút ngay sau khi rời phòng tập là khoảnh khắc vàng để đưa chất dinh dưỡng vào cơ thể, tận dụng lúc các cơ bắp đang cạn kiệt năng lượng.</p><div style="display:flex; margin-bottom:10px;"><i class="fas fa-dumbbell" style="color:#FF5722; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Việc nạp một nguồn protein hấp thụ nhanh tại thời điểm này sẽ lập tức chữa lành những tổn thương vi mô trong sợi cơ do cường độ tập luyện gây ra.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-dumbbell" style="color:#FF5722; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Kết hợp thêm một chút tinh bột đơn giản như quả chuối chín sẽ kích hoạt insulin, hỗ trợ đẩy nhanh các khối xây dựng protein đi sâu vào bên trong tế bào cơ.</p></div><div style="display:flex; margin-bottom:10px;"><i class="fas fa-dumbbell" style="color:#FF5722; margin-right:10px; margin-top:3px;"></i><p style="margin:0; color:#555; line-height: 1.6;">Quá trình đổ mồ hôi cũng làm thất thoát lượng lớn điện giải quan trọng, do đó việc bù đắp lại lượng nước đã mất là yếu tố bắt buộc để cơ thể phục hồi hoàn toàn trạng thái khỏe mạnh.</p></div></div></div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
